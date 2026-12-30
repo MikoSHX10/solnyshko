@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Для моей Солнышки</title>
+<meta name="description" content="Нажми, чтобы открыть 🌸">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mikoshx10.github.io/solnyshko/">
+<meta property="og:title" content="Для моей Солнышки">
+<meta property="og:description" content="Нажми, чтобы открыть 🌸">
+<meta property="og:image" content="https://mikoshx10.github.io/solnyshko/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,600;1,500&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+:root{--bg:#070b20;--ink:#eef0ff;--soft:#b3bdf0;--gold:#ffc65c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:17px/1.5 Cormorant,Georgia,serif;overflow:hidden}
+#sky{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+.low{position:fixed;left:50%;bottom:max(24px,4vh);width:min(520px,calc(100% - 32px));transform:translateX(-50%);transition:opacity .8s,visibility .8s;text-align:center}
+.low[data-off]{opacity:0;visibility:hidden;pointer-events:none}
+h1,h2{font-weight:600;font-size:clamp(32px,8vw,46px);line-height:1.05;margin:0 0 18px;text-wrap:balance}
+p{font-size:21px;line-height:1.35;margin:0 auto 18px;max-width:30ch;color:var(--soft);text-wrap:balance}
+button{font:600 20px/1 Cormorant,Georgia,serif;color:var(--ink);background:none;border:0;cursor:pointer;min-height:44px}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#open{background:#ffc65c;color:#1a1530;border-radius:14px;padding:0 44px;min-height:54px;font-size:23px}
+#open:hover{background:#ffd685}
+#again{color:var(--gold);padding:0 16px}
+#code{background:#0b0d18;border:1px solid #2a3158;border-radius:14px;text-align:left;overflow:hidden}
+#code header{display:flex;align-items:center;gap:8px;padding-left:16px;font:13px JetBrains Mono,monospace;color:#939bc0}
+#code i{width:10px;height:10px;border-radius:50%;background:#ff5f57}
+#code i+i{background:#ffbd2e}#code i+i+i{background:#28c840}
+#code button{margin-left:auto;width:44px;font:20px JetBrains Mono,monospace;color:#939bc0}
+#out{margin:0;height:min(23vh,190px);overflow:hidden;padding:0 16px 12px;font:13px/1.55 JetBrains Mono,monospace;color:#dde1f5;white-space:pre}
+#out b{font-weight:400;color:#c79bff}#out u{text-decoration:none;color:var(--gold)}#out s{text-decoration:none;color:#8fd0a0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" role="img" aria-label="Гортензия, собранная из букв слова «солнышко»"></canvas>
+<section class="low" id="cover"><h1>Для моей Солнышки</h1><button id="open">Открыть</button></section>
+<section class="low" id="code" data-off aria-hidden="true"><header><i></i><i></i><i></i><span>hydrangea.py</span><button id="skip" aria-label="Закрыть код" tabindex="-1">×</button></header><pre id="out"></pre></section>
+<section class="low" id="note" data-off><h2 id="t1"></h2><p id="t2"></p><button id="again">Распустить ещё раз</button></section>
+<script>
+{
+// ─── Здесь можно менять слова ───
+const WORD='солнышко';
+const TITLE='Солнышко — ты освещаешь мои дни';
+const TEXT=''; // вторая строка, можно оставить пустой
+// ────────────────────────────────
+const CODE=`import math
+from garden import Hydrangea, sky
+
+WORD = "${WORD}"
+FLORETS = 54
+SHADES = ["blue", "lilac", "pink"]
+GOLDEN = math.pi * (3 - math.sqrt(5))
+
+def place(i):
+    z = 1 - 1.4 * i / FLORETS
+    r = math.sqrt(1 - z * z)
+    a = i * GOLDEN
+    return r * math.cos(a), r * math.sin(a), z
+
+def open_floret(i, t):
+    k = min(1, max(0, t - i * 0.07) / 2)
+    return k * k * (3 - 2 * k)
+
+def color(i):
+    return SHADES[i % len(SHADES)]
+
+def letter(x, y):
+    return WORD[(x + y * 3) % len(WORD)]
+
+flower = Hydrangea(place, color, petals=4)
+
+for t in sky.time():
+    for i in range(FLORETS):
+        flower.bloom(i, open_floret(i, t))
+    for x, y in flower.visible():
+        sky.put(x, y, letter(x, y))
+    if flower.is_open():
+        sky.light("sun")
+        sky.say("ты освещаешь мои дни")`;
+const $=i=>document.getElementById(i),cv=$('sky'),c=cv.getContext('2d'),glow=document.createElement('canvas'),g=glow.getContext('2d');
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+$('t1').textContent=TITLE;$('t2').textContent=TEXT;$('t2').hidden=!TEXT;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ease=x=>x*x*(3-2*x),mix=(a,b,k)=>a+(b-a)*k;
+const SH=22;
+let W,H,D,S,cw,ch,cols,rows,cx,cy,zb,sb,pb,atlas,aw,ah;
+// голубой, васильковый, сиреневый, розовый, листья, золото
+const RAMPS=[[[8,18,52],[26,66,150],[70,136,226],[150,204,255],[236,248,255]],[[14,14,56],[52,54,160],[104,112,232],[170,180,255],[240,242,255]],[[28,12,54],[92,46,152],[156,98,220],[212,170,255],[250,238,255]],[[46,10,46],[146,44,122],[222,96,170],[255,168,210],[255,238,246]],[[4,20,20],[10,52,44],[26,98,70],[76,156,98],[178,224,150]],[[120,70,10],[220,140,30],[255,198,80],[255,224,140],[255,244,210]]];
+const tone=(ramp,k)=>{const p=k*(ramp.length-1),i=Math.min(ramp.length-2,p|0);return `rgb(${ramp[i].map((v,j)=>Math.round(mix(v,ramp[i+1][j],p-i)))})`};
+function size(){
+  W=innerWidth;H=innerHeight;D=Math.min(2,devicePixelRatio||1);
+  cv.width=W*D;cv.height=H*D;glow.width=Math.max(1,W/6|0);glow.height=Math.max(1,H/6|0);
+  S=Math.min(W*.37,H*.212);cx=W/2;cy=H*.335;
+  cw=Math.max(3.5,S*2.7/125);ch=cw*1.45;
+  cols=Math.ceil(S*3.8/cw);rows=Math.ceil(S*3.8/ch);
+  zb=new Float32Array(cols*rows);sb=new Float32Array(cols*rows);pb=new Uint8Array(cols*rows);
+  aw=Math.ceil(cw*D);ah=Math.ceil(ch*D);
+  atlas=document.createElement('canvas');atlas.width=aw*WORD.length;atlas.height=ah*SH*RAMPS.length;
+  const a=atlas.getContext('2d');a.font=`700 ${ah*1.02}px "JetBrains Mono",monospace`;a.textAlign='center';a.textBaseline='middle';
+  RAMPS.forEach((m,k)=>{for(let s=0;s<SH;s++){a.fillStyle=tone(m,s/(SH-1));a.globalAlpha=.34;a.fillRect(0,ah*(k*SH+s),atlas.width,ah);a.globalAlpha=1;[...WORD].forEach((l,i)=>a.fillText(l,aw*(i+.5),ah*(k*SH+s+.5),aw*1.05))}})
+}
+const hash=q=>{const s=Math.sin(q*12.9898)*43758.5453;return s-Math.floor(s)};
+const P=new Float32Array(100*100*3);
+const norm=v=>{const q=Math.hypot(...v);return v.map(x=>x/q)};
+const N=54,F=Array.from({length:N},(_,i)=>{ // шапка: широкий неровный купол из мелких цветков
+  const h=k=>hash(i*7+k)-.5,z0=1-1.3*(i+.5)/N,q=Math.sqrt(1-z0*z0),a=i*2.39996+h(1)*.25;
+  const lump=(1+.04*Math.sin(a*3+1)+.04*Math.sin(a*5+z0*4))*(.95+.1*hash(i+77));
+  const p=[q*Math.cos(a)*lump*1.02,q*Math.sin(a)*lump*.9,(z0>0?z0*.74:z0*.62)*lump];
+  const n=norm([q*Math.cos(a)+h(2)*.4,q*Math.sin(a)-.18+h(3)*.4,z0*1.15+.12+h(4)*.4]);
+  const e0=norm([-n[1]-.001,n[0],0]),f0=[n[1]*e0[2]-n[2]*e0[1],n[2]*e0[0]-n[0]*e0[2],n[0]*e0[1]-n[1]*e0[0]],w=hash(i+5)*1.57,cw=Math.cos(w),sw=Math.sin(w);
+  const wave=.36+.26*Math.sin(p[0]*2+p[2]*1.6+.5)+h(5)*.62;
+  return{p,n,e:e0.map((v,k)=>v*cw+f0[k]*sw),f:e0.map((v,k)=>f0[k]*cw-v*sw),pal:Math.floor(clamp(wave,0,.999)*4),z0,len:.25+.05*hash(i+20),br:.82+.3*hash(i+33)}});
+function flower(t,open,yaw,el){
+  zb.fill(-9);const c0=Math.cos(yaw),s0=Math.sin(yaw),ce=Math.cos(el),se=Math.sin(el);
+  const plot=(x,y,z,s,m)=>{
+    const d=-y*ce+z*se,up=y*se+z*ce,p=4.6/(4.6-d);
+    const i=Math.floor((x*p*S+S*1.9)/cw),j=Math.floor((S*1.9-(up+.5)*p*S)/ch);
+    if(i<0||j<0||i>=cols||j>=rows)return;const q=j*cols+i;if(d>zb[q]){zb[q]=d;sb[q]=s;pb[q]=m}
+  };
+  const patch=(NU,NV,at,sh,m)=>{ // поверхность: точки, нормали, свет
+    for(let i=0;i<=NU;i++)for(let j=0;j<=NV;j++){const [x,y,z]=at(i/NU,j/NV*2-1),o=(i*(NV+1)+j)*3;P[o]=x*c0-y*s0;P[o+1]=x*s0+y*c0;P[o+2]=z}
+    for(let i=0;i<NU;i++)for(let j=0;j<NV;j++){const o=(i*(NV+1)+j)*3,b=o+3,e=o+(NV+1)*3;
+      const ax=P[b]-P[o],ay=P[b+1]-P[o+1],az=P[b+2]-P[o+2],bx=P[e]-P[o],by=P[e+1]-P[o+1],bz=P[e+2]-P[o+2];
+      let nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;const q=Math.hypot(nx,ny,nz)||1;
+      if(-ny*ce+nz*se<0){nx=-nx;ny=-ny;nz=-nz}
+      plot(P[o],P[o+1],P[o+2],clamp(sh(i/NU,j/NV*2-1,Math.max(0,(-.55*nx-.25*ny+.8*nz)/q)),.02,.99),m)}
+  };
+  const g=ease(clamp(open*1.8)),B=mix(.5,.9,g),den=clamp(S/cw/34,.8,1.7);
+  const bend=z=>.07*Math.sin(z*2.2+.4);
+  // тёмная глубина между цветками
+  patch(Math.round(28*den),Math.round(56*den),(u,v)=>{const a=u*Math.PI,h=v*Math.PI,q=Math.sin(a),z=Math.cos(a);return[q*Math.cos(h)*B*.84,q*Math.sin(h)*B*.72,z*B*(z>0?.58:.46)]},(u,v,l)=>.2+.14*l,1);
+  F.forEach((f,i)=>{
+    const k=ease(clamp((open*6.5-i*.04-hash(i+9)*.8)/2)),len=f.len*mix(.55,1,k),fold=mix(1.2,.08,k)+.05*Math.sin(t*1.3+i);
+    const {n,e,f:q}=f,o=f.p.map(v=>v*B),cf=Math.cos(fold),sf=Math.sin(fold),nu=Math.round(11*den),nv=Math.round(11*den),dim=.72+.28*clamp(f.z0+.75);
+    for(let m=0;m<4;m++){const a=m*Math.PI/2+(hash(i*4+m+90)-.5)*.22,ca=Math.cos(a),sa=Math.sin(a),tint=(m%2?.86:1.06)+.12*hash(i*4+m),sz=.9+.2*hash(i*4+m+50);
+      patch(nu,nv,(u,v)=>{
+        const w=v*.56*len*sz*Math.pow(Math.sin(Math.PI*Math.pow(u*.96+.02,.85)),.72),d=u*len*sz;
+        const hgt=d*sf-.2*len*u*u*k+.12*len*v*v*u+(m%2?-.02:.02)*k,ra=d*cf,lx=ra*ca-w*sa,ly=ra*sa+w*ca;
+        return[0,1,2].map(c=>o[c]+n[c]*hgt+e[c]*lx+q[c]*ly)},
+      (u,v,l)=>(.3+.7*Math.pow(u,.7))*tint*dim*f.br*(.52+.46*l*l)*(Math.abs(v)>.8?.66:1)+(u>.8?.1*(.4+l):0),f.pal)}
+    if(k>.3)for(let j=0;j<8;j++){const a=j*2.4,z=.03*Math.sqrt(j/8)*k,x=[0,1,2].map(c=>o[c]+n[c]*.05+e[c]*Math.cos(a)*z+q[c]*Math.sin(a)*z);
+      plot(x[0]*c0-x[1]*s0,x[0]*s0+x[1]*c0,x[2],mix(.3,.7,k),5)}
+  });
+  // стебель
+  patch(Math.round(60*den),Math.round(14*den),(u,v)=>{const z=-.2-u*1.95,a=v*Math.PI;return[bend(z)+Math.cos(a)*.06,Math.sin(a)*.06,z]},(u,v,l)=>.34+.4*l,4);
+  // листья: сторона, длина, ширина, высота крепления, подъём, свисание
+  [[1,1.2,.4,-1.12,.95,.85],[-1,1.15,.4,-1.3,.8,.75]].forEach(([d,l0,w0,z0,up,dr],m)=>{
+    const ln=l0*mix(.5,1,g),sway=.03*Math.sin(t*.9+m*2);
+    patch(Math.round(50*den),Math.round(32*den),(u,v)=>{
+      const saw=1-.1*((u*13)%1),w=v*w0*mix(.5,1,g)*Math.pow(Math.sin(Math.PI*Math.pow(u*.985+.01,.72)),.85)*(Math.abs(v)>.8?saw:1);
+      const slope=(up-2*dr*u)*.8,q=Math.hypot(1,slope);
+      return[bend(z0)+d*u*ln-w*slope/q*Math.sign(d)*.8,-.1-.45*u+w*.35,z0+(up*u-dr*u*u+sway*u)*ln+w*.88/q+.07*Math.abs(v)*Math.sin(Math.PI*u)]},
+    (u,v,l)=>{const rib=Math.abs(Math.sin((u*7-Math.abs(v)*1.5)*Math.PI))<.17;return .3+.3*l+(v>0?.1:0)+(Math.abs(v)<.06?.24:0)+(rib?.11:0)},4)});
+}
+const occ=()=>{ // тень от лепестка, который лежит выше
+  const o=new Float32Array(cols*rows);
+  for(let j=3;j<rows-3;j++)for(let i=4;i<cols-4;i++){const q=j*cols+i,z=zb[q];if(z<-8||pb[q]===5)continue;let k=0;
+    for(const [a,b,w] of [[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[3,0,.6],[-3,0,.6],[0,2,.6],[0,-2,.6],[2,2,.6],[-2,-2,.6],[-4,0,.4],[0,3,.4]]){const d=zb[q+a+b*cols]-z;if(d>.025)k+=w*Math.min(1,d*8)}
+    o[q]=k}
+  for(let q=0;q<o.length;q++)if(o[q])sb[q]*=1/(1+o[q]*.5)
+};
+const pets=Array.from({length:16},(_,i)=>({x:hash(i+1),y:hash(i+31),s:.5+hash(i+61),a:hash(i+91)*6}));
+function draw(t,open,gone){
+  c.setTransform(D,0,0,D,0,0);
+  const b=c.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*.75);
+  b.addColorStop(0,`rgb(${mix(18,34,open)},${mix(24,38,open)},${mix(62,84,open)})`);b.addColorStop(.45,'#0e1434');b.addColorStop(1,'#070b20');
+  c.fillStyle=b;c.fillRect(0,0,W,H);
+  for(const p of pets){const y=((p.y+t*.018*p.s)%1.1)*H-H*.05,x=p.x*W+Math.sin(t*.5+p.a)*26,r=5+p.s*5;
+    c.save();c.translate(x,y);c.rotate(p.a+t*.4*p.s);c.scale(1,.35+.3*Math.abs(Math.sin(t*.7+p.a)));c.globalAlpha=.3+.3*p.s;c.fillStyle=p.s>1?'#8f9cf5':'#c58ae6';
+    c.beginPath();c.moveTo(0,-r);c.bezierCurveTo(r*1.3,-r*.6,r*.8,r,0,r);c.bezierCurveTo(-r*.8,r,-r*1.3,-r*.6,0,-r);c.fill();c.restore()}
+  c.globalAlpha=1;
+  flower(t,open,.32*Math.sin(t*.38),.42+.07*Math.sin(t*.5));
+  occ();
+  const x0=cx-S*1.9,y0=cy-S*1.9,n=WORD.length;
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const q=j*cols+i;if(zb[q]<-8)continue;
+    let x=x0+i*cw,y=y0+j*ch;
+    if(gone>0){const f=clamp(gone*1.7-hash(q)*.7);if(f>=1)continue;const e=f*f;x+=e*S*(.7+hash(q+7))*Math.sin(q+f*2);y-=e*S*(.4+hash(q+3)*1.1);c.globalAlpha=1-f}
+    const s=pb[q]*SH+Math.min(SH-1,Math.floor(sb[q]*SH));
+    c.drawImage(atlas,(i+j*3)%n*aw,s*ah,aw,ah,x,y,cw,ch)}
+  c.globalAlpha=1;
+  g.globalCompositeOperation='copy';g.drawImage(cv,0,0,glow.width,glow.height);
+  c.globalCompositeOperation='lighter';c.globalAlpha=.42;c.imageSmoothingQuality='high';c.drawImage(glow,0,0,W,H);
+  c.globalAlpha=1;c.globalCompositeOperation='source-over';
+}
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const paint=s=>esc(s).replace(/("[^"]*"?)|\b(import|from|def|return|for|in|if)\b|\b(\d+\.?\d*)\b/g,(m,a,k)=>a?`<s>${a}</s>`:k?`<b>${k}</b>`:`<u>${m}</u>`);
+const show=id=>['cover','code','note'].forEach(k=>$(k).toggleAttribute('data-off',k!==id));
+const BLOOM=6.5,TYPE=11;
+let mode='bud',start=0,typed=-1,clock=0,last=0;
+function begin(){if(still){mode='done';show('note');frame(0);return}mode='bloom';start=clock;typed=-1;$('out').innerHTML='';show('code')}
+function finish(){if(mode==='bloom'){mode='done';show('note')}}
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000||0);last=now;clock+=dt;
+  const e=clock-start;let open=0,gone=0;
+  if(mode==='bloom'||mode==='done')open=still?1:clamp(e/BLOOM);
+  if(mode==='bloom'){const k=Math.floor(clamp(e/TYPE)*CODE.length);if(k!==typed){typed=k;const o=$('out');o.innerHTML=paint(CODE.slice(0,k));o.scrollTop=o.scrollHeight}if(e>TYPE+1)finish()}
+  if(mode==='gone'){open=1;gone=clamp(e/2.6);if(gone>=1)begin(),open=gone=0}
+  draw(still?2:clock,open,gone);
+  if(!still)requestAnimationFrame(frame);
+}
+$('open').onclick=begin;$('skip').onclick=finish;
+$('again').onclick=()=>{if(mode!=='done'||still)return;mode='gone';start=clock;show('')};
+addEventListener('resize',()=>{size();if(still)frame(0)});
+size();document.fonts?.load('700 12px "JetBrains Mono"',WORD).then(()=>{size();if(still)frame(0)}).catch(()=>{});
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
